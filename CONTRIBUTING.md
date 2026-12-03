@@ -32,12 +32,15 @@ You need Node 22 or later and a copy of this repo.
      --verdict CONFIRMED \
      --finding "What the page says, in your own words." \
      --words three,match,words \
-     --not-paid-work
+     --not-paid-work \
+     --passion open-data
    ```
 
    `--not-paid-work` is your word that this was not made as paid work for anyone, and not under a promise to keep it
-   confidential. Without it, nothing is written. It works out the id, writes `proposals/<id>.json`, and lists every reason
-   it may not stand. If it lists any, it writes nothing.
+   confidential. Without it, nothing is written. `--passion` files the answer with everything else given on that passion,
+   in `passions/<key>/` (a new key makes the folder; add `@Q…` for its Wikidata item). Leave it off for an answer that
+   belongs to no passion. It works out the id, writes the file, and lists every reason it may not stand. If it lists
+   any, it writes nothing. How a passion folder works: [passions/README.md](passions/README.md).
 3. **Check the whole repo.** `node tools/check.mjs` must end with "everything stands".
 4. **Open a pull request** from your own account, one proposal per pull request.
 

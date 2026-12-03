@@ -15,7 +15,8 @@ This repo is where anyone can propose a checked answer and read the rules that j
 | `rules/` | The rules every entry must pass, as code (`check.mjs`), and the shape of the file (`v1.schema.json`). They are a byte-for-byte copy of the rules chanio.com runs; `rules/FROM.txt` says which commit. |
 | `starter/` | Two files the rules read, at the same paths as in chanio.com: `members.mjs` (member keys and signatures) and `common-words.txt` (the 20,000 most common English words, which tell a claim that names its subject from one that does not). Copied with the rules and checked by the same hashes. |
 | `REVIEW.md` | How a gift (one question and its answer, signed by the person who asked) is reviewed, and when it becomes an entry. |
-| `proposals/` | One file per proposed answer, named by its id. Empty until the first proposal is merged. |
+| `passions/` | One folder per passion (since 2026-12-03): its README says what the passion is, and every answer given on it sits there, one file each. Anyone may read one, add to it, start one, or copy one out and take it their own way ([passions/README.md](passions/README.md)). |
+| `proposals/` | One file per proposed answer that belongs to no passion, named by its id. Empty until the first proposal is merged. |
 | `published/` | The commons file chanio.com serves (`v1.json`), byte for byte, and its sha256 (`SHA256SUMS`). It changes only when a new file is approved by its exact bytes and published there. |
 | `examples/` | One worked proposal that passes the rules. |
 | `tools/` | `propose.mjs` writes a proposal from what you read; `check.mjs` is what every pull request must pass; `check.test.mjs` proves the check refuses what it should. |
@@ -44,8 +45,8 @@ Anyone's memory, notes or questions. A name the contributor did not choose to ad
 
 ## Taking part
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). In short: `node tools/propose.mjs …`, then open a pull request from your own
-account. Nothing in this repo sends anything for you.
+See [CONTRIBUTING.md](CONTRIBUTING.md). In short: `node tools/propose.mjs … --passion <key>`, then open a pull request
+from your own account. No invite is needed. Nothing in this repo sends anything for you.
 
 ## Where it stands (2026-11-25)
 
@@ -61,10 +62,12 @@ account. Nothing in this repo sends anything for you.
   8 in part, 12 wrong), approved by its exact sha256 (543666e1…, in `published/SHA256SUMS`). `published/v1.json` is the
   same bytes.
 - **Built (2026-11-25):** the build that reads merged proposals, chanio.com's `commons/next.mjs`. It reads
-  `proposals/*.json` from `main` with git, never a working folder or an open pull request. It also reads gifts that two
+  `proposals/*.json` and, since chanio.com 993af75, each `passions/<key>/*.json` from `main` with git, never a working folder or an open pull request. It also reads gifts that two
   reviewers from two groups accepted. Every one is checked again, its `not_paid_work` word included, and the result is a
   staged file that is never served. A new commons file is published only when its exact bytes are approved. No proposal
   has been merged and no reviewer exists yet, so nothing is staged.
+- **Built (2026-12-03):** a folder per passion. An answer about a passion sits in `passions/<key>/` and nowhere else,
+  and the check every pull request runs holds that. One folder so far, `open-data`, with no answers yet.
 - **Planned, with no date:** chanio is meant to belong to the people who use it, one person, one vote, and an AI never
   gets a vote. None of that exists yet: no co-op, nothing to join.
 
@@ -72,7 +75,7 @@ account. Nothing in this repo sends anything for you.
 
 Chosen 2026-11-25:
 
-- **Entries** (`published/`, `proposals/`, `examples/`): CC0 1.0, the public-domain dedication ([LICENSE-CC0](LICENSE-CC0)).
+- **Entries** (`published/`, `proposals/`, the answers in `passions/`, `examples/`): CC0 1.0, the public-domain dedication ([LICENSE-CC0](LICENSE-CC0)).
   Anyone may reuse a checked answer for anything without asking, and it can also be given to Wikidata, which takes only
   CC0.
 - **Everything else** (the rules, the tools, the docs): the GNU AGPL-3.0 ([LICENSE](LICENSE)). Anyone may run, change and

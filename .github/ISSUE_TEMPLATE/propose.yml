@@ -35,6 +35,11 @@ body:
     validations:
       required: true
   - type: input
+    id: passion
+    attributes:
+      label: Passion (optional)
+      description: The passion it belongs to, as lower-case words joined by hyphens (open-data, woodworking), and its Wikidata item if you know it. Never a name, health or a price.
+  - type: input
     id: words
     attributes:
       label: Match words

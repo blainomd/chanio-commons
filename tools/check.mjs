@@ -9,7 +9,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
-import { checkDir, ROOT } from "./proposals.mjs";
+import { checkAll, ROOT } from "./proposals.mjs";
 
 let bad = 0;
 const say = (ok, what) => { console.log(`${ok ? "ok  " : "FAIL"} ${what}`); if (!ok) bad++; };
@@ -51,11 +51,13 @@ if (fs.existsSync(pubSums)) {
   }
 }
 
-// 4. Every proposal stands.
-const results = checkDir();
+// 4. Every proposal stands, in proposals/ and in each passion's folder (passions/<key>/), and each folder says what
+//    its passion is.
+const results = checkAll();
 for (const { file, problems } of results) {
   if (!problems.length) say(true, path.relative(ROOT, file));
   else for (const p of problems) say(false, `${path.relative(ROOT, file)}: ${p}`);
 }
-console.log(`\n${results.length} proposal(s); ${bad ? `${bad} problem(s)` : "everything stands"}`);
+const nFolders = results.filter((r) => !r.file.endsWith(".json")).length;
+console.log(`\n${results.length - nFolders} proposal(s) in ${nFolders} passion folder(s) and proposals/; ${bad ? `${bad} problem(s)` : "everything stands"}`);
 process.exit(bad ? 1 : 0);

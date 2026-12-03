@@ -5,7 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import { makeProposal, proposalProblems, ROOT } from "./proposals.mjs";
+import { makeProposal, proposalProblems, checkAll, ROOT } from "./proposals.mjs";
 
 let fails = 0;
 const check = (ok, what, got = "") => { console.log(`${ok ? "ok  " : "FAIL"} ${what}${ok ? "" : `  — ${String(got).slice(0, 300)}`}`); if (!ok) fails++; };
@@ -134,6 +134,36 @@ if (pubOk && R) {
   check(r3.status === 1 && /FAIL published\/v1\.json is the recorded copy/.test(r3.stdout), "refused: the published file edited without the sync (a WRONG verdict turned CONFIRMED)", r3.stdout.slice(-300));
   fs.rmSync(tmp3, { recursive: true, force: true });
 } else check(false, "the published-file checks ran (NOT CHECKED is never a pass)");
+
+// A folder per passion (2026-12-03): an answer about a passion sits in passions/<key>/ and only there; a folder holds
+// only its own passion's answers and a README that says what the passion is; one id space across the whole repo.
+{
+  const od = { key: "open-data", wikidata: "Q309901" };
+  const inFolder = (p, key) => path.join(ROOT, "passions", key, `${p.id}.json`);
+  const pp = makeProposal({ ...good, passion: od });
+  check(proposalProblems(inFolder(pp, "open-data"), pp).length === 0, "an answer about a passion stands in its own folder", proposalProblems(inFolder(pp, "open-data"), pp).join("; "));
+  check(proposalProblems(at(pp), pp).some((x) => /outside its folder/.test(x)), "refused: an answer about a passion left in proposals/");
+  check(proposalProblems(inFolder(pp, "woodworking"), pp).some((x) => /in the folder for woodworking/.test(x)), "refused: an answer filed in another passion's folder");
+  check(proposalProblems(inFolder(ex, "open-data"), ex).some((x) => /with no passion/.test(x)), "refused: an answer with no passion inside a passion folder");
+
+  const tree = (files) => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "commons-passions-"));
+    fs.mkdirSync(path.join(root, "proposals"));
+    for (const [rel, body] of Object.entries(files)) {
+      fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+      fs.writeFileSync(path.join(root, rel), typeof body === "string" ? body : JSON.stringify(body, null, 2));
+    }
+    return checkAll(root).flatMap((r) => r.problems);
+  };
+  const readme = "# open-data\n\nChecked answers about open data.\n";
+  const clean = tree({ "passions/open-data/README.md": readme, [`passions/open-data/${pp.id}.json`]: pp });
+  check(clean.length === 0, "a passion folder with its README and its own answer stands", clean.join("; "));
+  check(tree({ "passions/open-data/README.md": readme, [`passions/open-data/${pp.id}.json`]: pp, [`proposals/${ex.id}.json`]: ex }).some((x) => /same entry as another proposal/.test(x)),
+    "refused: the same answer in proposals/ and in a passion folder (one id space)");
+  check(tree({ [`passions/open-data/${pp.id}.json`]: pp }).some((x) => /no README\.md/.test(x)), "refused: a passion folder with no README saying what it is");
+  check(tree({ "passions/Open_Data/README.md": readme }).some((x) => /passions\/Open_Data\/: /.test(x)), "refused: a folder named with something the rules do not take as a passion key");
+  check(tree({ "passions/open-data/README.md": readme, "passions/open-data/notes.txt": "mine" }).some((x) => /neither the README nor an answer/.test(x)), "refused: anything else left in a passion folder");
+}
 
 // And the repo as it stands passes.
 const live = spawnSync(process.execPath, [path.join(ROOT, "tools", "check.mjs")], { encoding: "utf8" });
